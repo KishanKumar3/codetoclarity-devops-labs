@@ -49,14 +49,14 @@ case "${1:-all}" in
     ;;
 
   trivy)
-    docker pull -q aquasecurity/trivy:latest >/dev/null
+    docker pull -q ghcr.io/aquasecurity/trivy:latest >/dev/null
     echo "=== codetoclarity-api:debian-standard (HIGH, CRITICAL) ==="
-    standard_report=$(docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:latest image \
+    standard_report=$(docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:latest image \
       --quiet --severity HIGH,CRITICAL --format table codetoclarity-api:debian-standard)
     printf '%s\n' "$standard_report" | head -n 18
     echo ""
     echo "=== codetoclarity-api:chiseled (HIGH, CRITICAL) ==="
-    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:latest image \
+    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:latest image \
       --quiet --severity HIGH,CRITICAL --format table codetoclarity-api:chiseled
     ;;
 
