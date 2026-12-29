@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+_terminal_logs/
+.env
+.DS_Store

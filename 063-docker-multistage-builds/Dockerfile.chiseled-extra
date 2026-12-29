@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1.7
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+COPY ["src/CodeToClarity.Api/CodeToClarity.Api.csproj", "src/CodeToClarity.Api/"]
+COPY ["src/CodeToClarity.Core/CodeToClarity.Core.csproj", "src/CodeToClarity.Core/"]
+RUN dotnet restore "src/CodeToClarity.Api/CodeToClarity.Api.csproj" --runtime linux-x64
+
+COPY src/ src/
+WORKDIR "/src/src/CodeToClarity.Api"
+RUN dotnet publish "CodeToClarity.Api.csproj" \
+    -c Release \
+    -o /app/publish \
+    --no-restore \
+    --runtime linux-x64 \
+    --self-contained false \
+    /p:UseAppHost=false
+
+# Variant with full ICU globalization slices while preserving zero-shell posture
+FROM mcr.microsoft.com/dotnet/aspnet:9.0-noble-chiseled-extra AS final
+WORKDIR /app
+
+USER $APP_UID
+EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=8080
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV DOTNET_EnableDiagnostics=0
+
+COPY --from=build --chown=$APP_UID:$APP_UID /app/publish .
+ENTRYPOINT ["dotnet", "CodeToClarity.Api.dll"]

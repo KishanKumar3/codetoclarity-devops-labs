@@ -1,0 +1,4 @@
+# Format: <label>|<display-prompt>|<shell-command>
+build|./scripts/verify-containers.sh build|chmod +x scripts/verify-containers.sh && ./scripts/verify-containers.sh build
+compare|docker images codetoclarity-api && docker exec test-chiseled /bin/sh|./scripts/verify-containers.sh compare
+trivy|trivy image --severity HIGH,CRITICAL codetoclarity-api|./scripts/verify-containers.sh trivy

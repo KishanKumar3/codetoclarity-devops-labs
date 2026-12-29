@@ -1,0 +1,5 @@
+bin/
+obj/
+.vs/
+_terminal_logs/
+.git/

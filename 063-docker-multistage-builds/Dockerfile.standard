@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1.7
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+COPY ["src/CodeToClarity.Api/CodeToClarity.Api.csproj", "src/CodeToClarity.Api/"]
+COPY ["src/CodeToClarity.Core/CodeToClarity.Core.csproj", "src/CodeToClarity.Core/"]
+RUN dotnet restore "src/CodeToClarity.Api/CodeToClarity.Api.csproj" --runtime linux-x64
+
+COPY src/ src/
+WORKDIR "/src/src/CodeToClarity.Api"
+RUN dotnet publish "CodeToClarity.Api.csproj" \
+    -c Release \
+    -o /app/publish \
+    --no-restore \
+    --runtime linux-x64 \
+    --self-contained false \
+    /p:UseAppHost=false
+
+# Standard Debian Bookworm runtime baseline for size and CVE comparison
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+WORKDIR /app
+
+EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=8080
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "CodeToClarity.Api.dll"]
