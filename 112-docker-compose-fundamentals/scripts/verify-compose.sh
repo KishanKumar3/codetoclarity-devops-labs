@@ -45,9 +45,10 @@ case "${1:-all}" in
     echo ""
     echo ""
     echo "$ docker compose down && docker compose up -d --wait"
-    docker compose down
-    docker compose up -d --wait
+    docker compose --progress=quiet down
+    docker compose --progress=quiet up -d --wait
     wait_api
+    echo "Recreated containers (pgdata + redisdata volumes preserved)."
     echo ""
     echo "$ curl -s http://localhost:8080/products"
     response=$(curl -fsS http://127.0.0.1:8080/products)
