@@ -1,0 +1,3 @@
+# Format: <label>|<display-prompt>|<shell-command>
+boot|cp .env.example .env && docker compose up -d --build --wait|chmod +x scripts/verify-compose.sh && ./scripts/verify-compose.sh boot
+persistence|docker compose ps && curl /products (across down/up)|./scripts/verify-compose.sh persistence
