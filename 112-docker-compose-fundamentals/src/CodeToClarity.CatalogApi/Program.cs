@@ -14,7 +14,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 
 var app = builder.Build();
 
-await using (var initSource = app.Services.GetRequiredService<NpgsqlDataSource>())
+var initSource = app.Services.GetRequiredService<NpgsqlDataSource>();
 await using (var cmd = initSource.CreateCommand(
     """
     CREATE TABLE IF NOT EXISTS products (
